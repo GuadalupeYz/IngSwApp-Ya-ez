@@ -12,8 +12,6 @@ pipeline {
 
     environment {
         IMAGEN = 'guadayanez/blog'
-        // El pipeline no corre Cypress: no descargar su programa (~600 MB) en cada npm install
-        CYPRESS_INSTALL_BINARY = '0'
     }
 
     triggers {

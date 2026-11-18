@@ -16,7 +16,8 @@ application {
     prodDatabaseType postgresql
     cacheProvider no
     enableHibernateCache false
-    testFrameworks [cypress]
+    // Los tests E2E se hacen con Playwright, en la carpeta e2e/ de la raíz del repositorio
+    testFrameworks []
     nativeLanguage es
     languages [es, en]
   }

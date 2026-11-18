@@ -18,6 +18,6 @@
     "nativeLanguage": "es",
     "packageName": "ar.edu.um.blog",
     "prodDatabaseType": "postgresql",
-    "testFrameworks": ["cypress"]
+    "testFrameworks": []
   }
 }

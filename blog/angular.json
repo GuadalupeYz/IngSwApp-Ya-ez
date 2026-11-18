@@ -117,35 +117,6 @@
             "watch": false,
             "tsConfig": "tsconfig.spec.json"
           }
-        },
-        "e2e": {
-          "builder": "@cypress/schematic:cypress",
-          "options": {
-            "browser": "chrome"
-          },
-          "configurations": {
-            "baseHref": {
-              "headless": true,
-              "baseUrl": "http://localhost:8080"
-            },
-            "open": {
-              "watch": true,
-              "devServerTarget": "blog:serve"
-            },
-            "openProduction": {
-              "watch": true,
-              "devServerTarget": "blog:serve:production"
-            },
-            "run": {
-              "headless": true,
-              "devServerTarget": "blog:serve"
-            },
-            "runProduction": {
-              "headless": true,
-              "devServerTarget": "blog:serve:production"
-            }
-          },
-          "defaultConfiguration": "open"
         }
       }
     }

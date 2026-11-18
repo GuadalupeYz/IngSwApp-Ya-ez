@@ -1,0 +1,16 @@
+{
+  "name": "blog-e2e",
+  "version": "1.0.0",
+  "description": "Tests E2E de la app Blog (JHipster) con Playwright",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0"
+  }
+}

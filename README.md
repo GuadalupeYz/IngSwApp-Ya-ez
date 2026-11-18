@@ -8,6 +8,7 @@ Aplicación **Blog** hecha con JHipster a partir de un modelo JDL, con tests de 
 
 ```
 ├── blog/        # App JHipster (Spring Boot + Angular), generada desde blog/blog.jh
+├── e2e/         # Tests E2E con Playwright (login por API + Page Objects)
 ├── deploy/      # Deploy en Docker: app + PostgreSQL + ELK
 ├── blog-pwa/    # PWA en Ionic + Angular que consume la API (service worker con Workbox)
 ├── jenkins/     # Servidor de integración continua (Jenkins en Docker)
@@ -20,7 +21,7 @@ Aplicación **Blog** hecha con JHipster a partir de un modelo JDL, con tests de 
 |---|-----------|--------|-------|
 | 1 | App JHipster basada en un modelo JDL | ✅ | [blog/](blog/) — modelo [blog.jh](blog/blog.jh), basado en [jdl-samples](https://github.com/jhipster/jdl-samples/blob/main/blog.jh) |
 | 2 | Dos tests de unidad | ✅ | [ValidacionEntidadesTest.java](blog/src/test/java/ar/edu/um/blog/domain/ValidacionEntidadesTest.java) |
-| 3 | Tres tests E2E en Cypress (con login por API) | ✅ | [blog/src/test/javascript/cypress/e2e/blog/](blog/src/test/javascript/cypress/e2e/blog/) |
+| 3 | Tres tests E2E en Playwright (con login por API) | ✅ | [e2e/](e2e/) |
 | 4 | Deploy en Docker | ✅ | [deploy/docker-compose.yml](deploy/docker-compose.yml) |
 | 5 | Servidor de logs (ELK) que tome los logs en Docker | ✅ | [deploy/](deploy/) |
 | 6 | Aplicación progresiva en Ionic que consuma la API de JHipster | ✅ | [blog-pwa/](blog-pwa/) |
@@ -41,10 +42,10 @@ Configuración elegida sobre el ejemplo original:
 
 | Opción | Valor | Por qué |
 |--------|-------|---------|
-| `authenticationType` | `jwt` | Login por token, que también usan la PWA y los tests de Cypress |
+| `authenticationType` | `jwt` | Login por token, que también usan la PWA y los tests E2E |
 | `devDatabaseType` | `h2Disk` | En desarrollo no hace falta levantar una base aparte |
 | `prodDatabaseType` | `postgresql` | Base real para el deploy en Docker |
-| `testFrameworks` | `[cypress]` | Para los tests E2E |
+| `testFrameworks` | `[]` | Sin Cypress: los tests E2E se hacen con Playwright, en `e2e/` |
 | `nativeLanguage` | `es` | Interfaz en español |
 
 Se generó con JHipster 9.4:
@@ -77,27 +78,49 @@ Para ejecutarlos:
 
 Resultado esperado: `Tests run: 2, Failures: 0, Errors: 0`.
 
-## 3. Tests E2E con Cypress
+## 3. Tests E2E con Playwright
 
-Los tres tests están en [`blog/src/test/javascript/cypress/e2e/blog/`](blog/src/test/javascript/cypress/e2e/blog/). Los tres **inician sesión por API** con el comando `cy.login` (que hace `POST /api/authenticate` y guarda el token JWT, sin pasar por la pantalla de login) y después prueban una funcionalidad desde la interfaz:
+Los tests están en la carpeta [`e2e/`](e2e/), un proyecto aparte con [Playwright](https://playwright.dev/) que prueba la app de punta a punta desde el navegador.
+
+```
+e2e/
+├── playwright.config.ts            # URL de la app, navegador, reportes, setup de login
+├── tests/
+│   ├── auth.setup.ts               # Login por API: guarda la sesión que usan los tests
+│   ├── 01-crear-blog.spec.ts
+│   ├── 02-crear-post.spec.ts
+│   └── 03-crear-y-borrar-tag.spec.ts
+├── pages/                          # Page Objects
+│   ├── EntidadPage.ts              # Lo común a las pantallas de JHipster: lista, crear, ordenar, detalle, borrar
+│   ├── BlogPage.ts, PostPage.ts, TagPage.ts   # El formulario de cada entidad
+└── utils/
+    ├── api.ts                      # Login por API y cliente HTTP autenticado
+    └── datos.ts                    # Datos de prueba (usuario, clave del token)
+```
+
+**Login por API.** El paso de *setup* (`auth.setup.ts`) hace `POST /api/authenticate`, recibe el token JWT y lo guarda en el `localStorage` del navegador, donde lo busca el frontend de JHipster. Esa sesión se guarda en un archivo (`storageState`) y los tres tests arrancan con ella: **ya están logueados sin pasar por la pantalla de login**. Además, los tests usan un cliente HTTP autenticado (`utils/api.ts`) para preparar y limpiar datos por API.
 
 | Test | Qué hace | Qué comprueba |
 |------|----------|---------------|
-| `01-crear-blog.cy.ts` | Crea un Blog desde el formulario | La API responde 201 y el blog aparece en la lista |
-| `02-crear-post.cy.ts` | Crea un Blog **por API** y después un Post asignado a ese blog desde el formulario; abre su detalle | La API responde 201 y el detalle muestra título, contenido y blog |
-| `03-crear-y-borrar-tag.cy.ts` | Crea un Tag, lo busca en la lista y lo borra confirmando el diálogo | Aparece en la lista; después del borrado ya no aparece y la API responde 404 |
+| `01-crear-blog.spec.ts` | Crea un Blog desde el formulario | La API responde 201 y el blog aparece en la lista |
+| `02-crear-post.spec.ts` | Crea un Blog **por API** y después un Post asignado a ese blog desde el formulario; abre su detalle | La API responde 201 y el detalle muestra título, contenido y blog |
+| `03-crear-y-borrar-tag.spec.ts` | Crea un Tag, lo busca en la lista y lo borra confirmando el diálogo | Aparece en la lista; después del borrado ya no aparece y la API responde 404 |
 
-Cada test limpia por API lo que creó, para poder repetirse. Como en desarrollo JHipster carga datos de ejemplo y las listas muestran 20 elementos del más viejo al más nuevo, los tests ordenan la lista por ID (clic en la cabecera) para encontrar el registro recién creado.
+- **Page Object Model:** cada pantalla se representa con una clase que sabe *cómo* usarla; los tests solo dicen *qué* se comprueba. Las aserciones (`expect`) quedan en los tests.
+- **Selectores estables:** las pantallas de JHipster traen atributos `data-cy` pensados para tests; con `testIdAttribute: 'data-cy'` se usan con `getByTestId('entityCreateButton')`.
+- **Pasos con nombre:** cada test está dividido en `test.step(...)`, así en el reporte y en el modo UI se ve qué parte pasó o falló.
+- **Datos aislados:** cada corrida usa nombres únicos y limpia por API lo que creó, para poder repetirse.
+- Como en desarrollo JHipster carga 30 registros de ejemplo y la lista muestra 20 del más viejo al más nuevo, los tests ordenan la lista por ID (clic en la cabecera) para encontrar el registro recién creado.
 
-Los tests de ejemplo que genera JHipster se borraron para dejar solo estos tres.
+Para ejecutarlos, con la app corriendo (`./mvnw` en `blog/`) en otra terminal:
 
-Para ejecutarlos, con la app corriendo (`./mvnw`) en otra terminal:
+    cd e2e
+    npm install
+    npx playwright install chromium
+    npm run test:ui       # modo interactivo, paso a paso
+    npm test              # los tres, sin ventana
 
-    cd blog
-    npx cypress open      # modo interactivo: E2E Testing → Chrome → elegir el test
-    npm run e2e:headless  # los tres, sin ventana
-
-Resultado esperado: `All specs passed!` con 3 tests.
+Resultado esperado: `4 passed` (el login por API y los tres tests). Si alguno falla, Playwright guarda captura, video y traza en `e2e/test-results/`; el reporte se abre con `npm run report`.
 
 ## 4. Deploy en Docker
 
