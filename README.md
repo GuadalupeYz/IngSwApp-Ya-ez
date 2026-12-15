@@ -43,7 +43,7 @@ Configuración elegida sobre el ejemplo original:
 | Opción | Valor | Por qué |
 |--------|-------|---------|
 | `authenticationType` | `jwt` | Login por token, que también usan la PWA y los tests E2E |
-| `devDatabaseType` | `h2Disk` | En desarrollo no hace falta levantar una base aparte |
+| `devDatabaseType` | `postgresql` | La misma base que en producción (factor X de 12-Factor: paridad dev/prod) |
 | `prodDatabaseType` | `postgresql` | Base real para el deploy en Docker |
 | `testFrameworks` | `[]` | Sin Cypress: los tests E2E se hacen con Playwright, en `e2e/` |
 | `nativeLanguage` | `es` | Interfaz en español |
@@ -55,12 +55,16 @@ Se generó con JHipster 9.4:
 
 ### Cómo ejecutarla en desarrollo
 
-Requiere Java 21. La primera vez descarga las dependencias y Node, y compila el frontend:
+Requiere Java 21 y Docker abierto. La primera vez descarga las dependencias y Node, y compila el frontend:
 
     cd blog
     ./mvnw
 
 Queda en http://localhost:8080 (usuario `admin`, contraseña `admin`).
+
+En desarrollo la base es **PostgreSQL 18.6, la misma que en producción**. No hay que levantarla a mano: al arrancar, Spring Boot ejecuta [`src/main/docker/services.yml`](blog/src/main/docker/services.yml) con Docker Compose y deja PostgreSQL corriendo en `localhost:5432` (el contenedor queda corriendo y los datos se conservan hasta borrarlo con `down`). Así se cumple el factor X de 12-Factor (*dev/prod parity*): no hay una base liviana en desarrollo y otra distinta en producción. Los tests de integración (`./mvnw verify`) también usan PostgreSQL 18.6, en un contenedor que crea Testcontainers.
+
+Para apagar la base de desarrollo: `docker compose -f src/main/docker/services.yml down`.
 
 ## 2. Tests de unidad
 

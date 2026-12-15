@@ -154,14 +154,6 @@
                 </a>
               </li>
             }
-            @if (!inProduction()) {
-              <li>
-                <a class="dropdown-item" href="./h2-console/" target="_blank" rel="noopener noreferrer" (click)="collapseNavbar()">
-                  <fa-icon icon="database" [fixedWidth]="true" />
-                  <span jhiTranslate="global.menu.admin.database">Base de datos</span>
-                </a>
-              </li>
-            }
           </ul>
         </li>
         @if (languages.length > 1) {

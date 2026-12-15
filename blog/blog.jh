@@ -12,7 +12,7 @@ application {
     buildTool maven
     clientFramework angular
     databaseType sql
-    devDatabaseType h2Disk
+    devDatabaseType postgresql
     prodDatabaseType postgresql
     cacheProvider no
     enableHibernateCache false

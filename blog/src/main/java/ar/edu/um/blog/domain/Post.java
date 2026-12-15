@@ -8,6 +8,8 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * A Post.
@@ -30,7 +32,9 @@ public class Post implements Serializable {
     @Column(name = "title", nullable = false)
     private String title;
 
-    @Lob
+    // Texto largo como columna "text" de PostgreSQL. Con @Lob, Hibernate lo guardaba como
+    // large object (oid) y no podía leer el texto real que carga Liquibase.
+    @JdbcTypeCode(SqlTypes.LONG32VARCHAR)
     @Column(name = "content", nullable = false)
     private String content;
 

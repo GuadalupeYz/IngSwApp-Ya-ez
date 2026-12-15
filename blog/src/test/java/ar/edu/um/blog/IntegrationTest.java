@@ -1,7 +1,7 @@
 package ar.edu.um.blog;
 
 import ar.edu.um.blog.config.AsyncSyncConfiguration;
-import ar.edu.um.blog.config.EmbeddedSQL;
+import ar.edu.um.blog.config.DatabaseTestcontainer;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -13,6 +13,12 @@ import org.springframework.boot.test.context.SpringBootTest;
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(classes = { BlogApp.class, AsyncSyncConfiguration.class, ar.edu.um.blog.config.JacksonHibernateConfiguration.class })
-@EmbeddedSQL
+@SpringBootTest(
+    classes = {
+        BlogApp.class,
+        AsyncSyncConfiguration.class,
+        ar.edu.um.blog.config.JacksonHibernateConfiguration.class,
+        DatabaseTestcontainer.class,
+    }
+)
 public @interface IntegrationTest {}
